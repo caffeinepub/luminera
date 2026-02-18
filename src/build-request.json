@@ -1,0 +1,186 @@
+{
+  "kind": "build_request",
+  "title": "LUMINERA e-commerce with body-type personalization and mannequin virtual try-on",
+  "projectName": "LUMINERA",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Create the core LUMINERA app information architecture and navigation with pages for (1) Catalog, (2) Product detail, (3) Personalized Recommendations, and (4) Virtual Try-On, keeping the experience usable without requiring sign-in.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "develop a clothing e-commerce named LUMINERA website",
+          "users can input their body type and skin tone to receive personalized clothing recommendations and virtual try-on previews"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A user can navigate between Catalog, Product detail, Recommendations, and Virtual Try-On from a consistent header/nav.",
+        "Routes render without blank screens and provide basic empty/loading states where needed."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Implement a user personalization flow that collects and stores (in app state, with persistence across refresh) a user’s body type (e.g., pear, rectangle, hourglass, inverted triangle) and skin tone, and makes these values available to the recommendations and try-on experiences.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "users can input their body type and skin tone to receive personalized clothing recommendations"
+        ]
+      },
+      "acceptanceCriteria": [
+        "There is a form UI to select body type and skin tone with clear labels and validation.",
+        "The selected body type and skin tone persist across page refresh (e.g., local storage) and can be updated by the user.",
+        "Recommendations and Virtual Try-On screens display the currently selected body type and skin tone contextually (e.g., as a summary panel)."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Create a basic product catalog data model and APIs in the Motoko backend to list products and fetch product details, including fields needed for recommendations and try-on (e.g., product id, name, category, available colors, thumbnail image path, and a try-on asset reference).",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "clothing e-commerce",
+          "personalized clothing recommendations and virtual try-on previews"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes query methods to (a) list products and (b) fetch a product by id.",
+        "Returned product objects include enough metadata to render catalog cards and a try-on selection list.",
+        "Backend returns stable, deterministic data (seeded sample catalog is acceptable for initial build)."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Implement a basic, explainable recommendation mechanism that uses body type and skin tone inputs to rank or filter products, and expose it via a backend API and a frontend Recommendations UI.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "personalized clothing recommendations",
+          "basic recommendation systems"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes a method that accepts body type and skin tone and returns an ordered list of recommended products.",
+        "Frontend shows recommended products with a short explanation per item (e.g., “Suggested for pear shape” / “Works with warm skin tone”) in English.",
+        "Changing body type or skin tone updates the recommendations shown."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Build a mannequin-style virtual try-on experience with multiple body shapes (at minimum: pear, rectangular, hourglass, inverted triangle) where selecting/clicking a clothing item updates the garment displayed on the mannequin.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "virtual Try on should be mannequin such as in games with different body shapes such a pear, rectangular, hour glass, inverted triangle etc",
+          "clicking the dress should show in manequine"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Virtual Try-On screen provides a body-shape selector that changes the mannequin shape.",
+        "Catalog/try-on item list allows clicking a garment; the mannequin view updates to show that garment (e.g., by swapping textures/meshes or overlay assets).",
+        "The try-on interaction works deterministically: clicking different items reliably changes what is displayed without needing a page refresh."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Keep the implementation concise and human-readable: avoid autogenerated-looking patterns, keep components modular but small, and include brief inline comments only where they clarify non-obvious logic (recommendation scoring and try-on switching).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "the code should be human written and less"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Recommendation logic is implemented in a straightforward, easily-audited way (e.g., simple scoring rules) and is commented briefly.",
+        "Try-on switching logic is simple and centralized (e.g., single state source of selected product + selected body shape).",
+        "No unnecessary abstraction layers are introduced (e.g., excessive factories, deeply nested indirection)."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Establish a coherent visual theme for LUMINERA (colors, typography, spacing, and component styling) and apply it consistently across all screens; avoid a blue/purple primary palette.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "clothing e-commerce named LUMINERA"
+        ]
+      },
+      "acceptanceCriteria": [
+        "App has a consistent theme (e.g., neutral + warm accent) applied to header, buttons, cards, and forms.",
+        "Theme is consistent across Catalog, Product detail, Recommendations, and Virtual Try-On screens.",
+        "Primary UI styling does not use a blue/purple primary palette."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Add generated static image assets (logo and minimal UI imagery for catalog/try-on placeholders) into frontend/public/assets/generated and use them in the UI (do not serve generated images through the backend).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "clothing e-commerce named LUMINERA website"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Generated images are referenced from frontend/public/assets/generated via static paths.",
+        "Catalog cards and/or header use the generated logo and at least one additional generated visual asset as part of the UI."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor (all logic in backend/main.mo); only add backend/migration.mo if state upgrades are necessary.",
+    "Do not modify any files under frontend/src/components/ui (compose them instead).",
+    "Do not modify immutable hook/entry paths listed by the platform (compose and use them as-is).",
+    "Use English for all user-facing text."
+  ],
+  "nonGoals": [
+    "Implementing real payments/checkout, shipping, taxes, or order fulfillment.",
+    "Integrating third-party authentication providers (only Internet Identity is supported, but sign-in is not required for this initial build).",
+    "True-to-life cloth simulation or photo-realistic AR try-on; the initial try-on is a mannequin/game-style preview."
+  ],
+  "imageRequirements": {
+    "required": [
+      "Minimal wordmark logo reading “LUMINERA” in a modern fashion style (luminera-logo.dim_512x256.png)",
+      "Neutral studio backdrop with subtle texture/gradient (luminera-backdrop.dim_1920x1080.png)",
+      "Set of 4 simple mannequin silhouette sprites representing different body shapes (pear, rectangle, hourglass, inverted triangle) on transparent background (mannequin-set.dim_1024x1024.png)",
+      "Set of 8 flat clothing thumbnail tiles (assorted tops/dresses) on transparent background (clothing-thumbs-set.dim_1024x1024.png)"
+    ],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [
+      "User-facing text should be English."
+    ],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

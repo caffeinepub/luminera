@@ -1,0 +1,118 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T17:46:54.168Z",
+  "summary": "The diff adds a TanStack Router-based frontend with pages wired for Catalog/Product Detail/Recommendations/Try-On routes, a personalization UI (form + summary), try-on UI components (body-shape selector, item picker, stage), a warm neutral visual theme, and a Motoko backend file defining product/types and sample product data. However, several BuildRequest requirements cannot be confirmed as implemented from the provided diff excerpts (notably backend API methods, persistence, the full try-on page wiring, and presence of the required generated image assets). The diff also introduces Internet Identity/auth/actor plumbing and a detailed BodyType measurement schema that were not requested.",
+  "missing_requirements": [
+    {
+      "id": "REQ-2",
+      "requirement": "Persist body type and skin tone across refresh (e.g., local storage) and allow updating; make available to recommendations and try-on.",
+      "reason": "The diff shows UI components using a PersonalizationProvider and state updates, but does not include evidence of persistence across refresh (e.g., localStorage reads/writes) because the provider implementation is not shown.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/personalization/PersonalizationForm.tsx",
+        "frontend/src/components/personalization/PersonalizationSummary.tsx"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "Backend must expose query methods to list products and fetch product by id, returning stable deterministic product objects with required metadata.",
+      "reason": "backend/main.mo shows types and a seeded products array, but the required query methods (e.g., listProducts, getProductDetails) are not visible in the provided truncated excerpt.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Backend exposes a recommendation method accepting body type and skin tone and returning an ordered list; frontend shows explainable recommendations that update when inputs change.",
+      "reason": "Frontend calls actor.getRecommendations(...) and renders explanations, but the backend recommendation method implementation is not evidenced in the truncated backend diff; additionally, frontend explanation generation exists by import but its implementation is not shown in the diff summary.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/RecommendationsPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Provide a Virtual Try-On screen with body-shape selector and deterministic garment switching on mannequin.",
+      "reason": "Try-on components (selector/picker/stage) are present, and routing references VirtualTryOnPage, but the VirtualTryOnPage implementation (which would centralize selected body shape + selected product state and wire interactions) is not included in the diff summary excerpt.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/tryon/BodyShapeSelector.tsx",
+        "frontend/src/components/tryon/TryOnItemPicker.tsx",
+        "frontend/src/components/tryon/TryOnStage.tsx"
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "requirement": "Add generated static image assets under frontend/public/assets/generated and use them via static paths.",
+      "reason": "UI references the required generated asset paths (logo, backdrop, mannequin set, clothing thumbs), but the diff summary does not show the actual image files being added under frontend/public/assets/generated (and the summary notes some added files were omitted).",
+      "evidence": [
+        "frontend/src/components/layout/HeaderNav.tsx",
+        "frontend/src/components/tryon/TryOnStage.tsx",
+        "frontend/src/components/products/ProductCard.tsx",
+        "frontend/src/components/products/RecommendedProductRow.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Internet Identity authentication provider/hook and actor recreation/invalidation logic (login/clear/status management).",
+      "reason": "BuildRequest states sign-in is not required for the initial build; the diff adds substantial II/auth and actor plumbing that is not requested by any REQ and goes beyond the stated needs.",
+      "evidence": [
+        "frontend/src/hooks/useInternetIdentity.ts",
+        "frontend/src/hooks/useActor.ts",
+        "frontend/src/main.tsx"
+      ]
+    },
+    {
+      "description": "Overly detailed BodyType schema with multiple physical measurements (height, weight, torsoLength, etc.) instead of a simple body-type selection (pear/rectangle/hourglass/inverted triangle).",
+      "reason": "The BuildRequest personalization input is explicitly body type category + skin tone; the backend introduces a measurement-heavy BodyType type not requested.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "description": "Try-on backend API hook for fetching a try-on asset via actor.tryOnProduct(productId).",
+      "reason": "The BuildRequest mannequin try-on is described as a frontend deterministic preview using assets; it does not request a dedicated backend method for returning a try-on asset string, yet the frontend includes a query for it.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/AppLayout.tsx",
+    "frontend/src/components/layout/Footer.tsx",
+    "frontend/src/components/layout/HeaderNav.tsx",
+    "frontend/src/components/personalization/PersonalizationForm.tsx",
+    "frontend/src/components/personalization/PersonalizationSummary.tsx",
+    "frontend/src/components/products/ProductCard.tsx",
+    "frontend/src/components/products/RecommendedProductRow.tsx",
+    "frontend/src/components/tryon/BodyShapeSelector.tsx",
+    "frontend/src/components/tryon/TryOnItemPicker.tsx",
+    "frontend/src/components/tryon/TryOnStage.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/CatalogPage.tsx",
+    "frontend/src/pages/ProductDetailPage.tsx",
+    "frontend/src/pages/RecommendationsPage.tsx",
+    "frontend/src/pages/VirtualTryOnPage.tsx",
+    "frontend/src/personalization/PersonalizationProvider.tsx",
+    "frontend/src/personalization/personalizationTypes.ts",
+    "frontend/src/personalization/usePersistedPersonalization.ts",
+    "frontend/src/recommendations/explanations.ts",
+    "frontend/src/tryon/tryOnAssets.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "LUMINERA frontend: catalog, personalization, recommendations, and mannequin try-on",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Implement core information architecture with routes and consistent navigation for Catalog, Product Detail, Recommendations, and Virtual Try-On (no sign-in required).",
+      "acceptanceCriteria": [
+        "A user can navigate between Catalog, Product detail, Recommendations, and Virtual Try-On from a consistent header/nav.",
+        "Routes render without blank screens and provide basic empty/loading states where needed."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create the app shell with route definitions for Catalog, Product Detail, Recommendations, and Virtual Try-On, plus a shared layout containing a consistent header/nav. Use shadcn-ui composed components (e.g., buttons/links, cards) for navigation UI; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/HeaderNav.tsx",
+          "operation": "create",
+          "description": "Add a reusable header/nav component with links to the four primary screens and a compact personalization summary entry point. Use shadcn-ui composed components for consistent styling; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/CatalogPage.tsx",
+          "operation": "create",
+          "description": "Implement the Catalog page that lists products with loading/empty states and links to Product Detail. Use shadcn-ui composed components for catalog layout/cards; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ProductDetailPage.tsx",
+          "operation": "create",
+          "description": "Implement Product Detail page routed by product id with loading/empty states and a call-to-action to try the item in Virtual Try-On. Use shadcn-ui composed components for layout; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/RecommendationsPage.tsx",
+          "operation": "create",
+          "description": "Implement Recommendations page route placeholder and wire it to personalization context + backend recommendations fetch with loading/empty states. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/VirtualTryOnPage.tsx",
+          "operation": "create",
+          "description": "Implement Virtual Try-On page route placeholder and wire it to personalization context + try-on selection UI with deterministic switching. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/products/ProductCard.tsx",
+          "operation": "create",
+          "description": "Create a small, reusable product card used by Catalog and Recommendations, with thumbnail, name, category, and link/action. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Add a personalization flow to collect body type and skin tone, persist across refresh, and expose to Recommendations and Try-On screens.",
+      "acceptanceCriteria": [
+        "There is a form UI to select body type and skin tone with clear labels and validation.",
+        "The selected body type and skin tone persist across page refresh (e.g., local storage) and can be updated by the user.",
+        "Recommendations and Virtual Try-On screens display the currently selected body type and skin tone contextually (e.g., as a summary panel)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/personalization/personalizationTypes.ts",
+          "operation": "create",
+          "description": "Define frontend-friendly enums/options for body type (pear, rectangle, hourglass, inverted triangle) and skin tone (base + undertone options), plus mapping helpers to backend-compatible shapes."
+        },
+        {
+          "path": "frontend/src/personalization/usePersistedPersonalization.ts",
+          "operation": "create",
+          "description": "Create a small hook that stores personalization state in localStorage (load on init, update on change) and exposes update/reset methods. Keep logic concise and human-readable."
+        },
+        {
+          "path": "frontend/src/personalization/PersonalizationProvider.tsx",
+          "operation": "create",
+          "description": "Provide a React context for body type + skin tone, backed by the persisted hook, and expose a single source of truth to the whole app."
+        },
+        {
+          "path": "frontend/src/components/personalization/PersonalizationForm.tsx",
+          "operation": "create",
+          "description": "Create the form UI to select body type and skin tone with validation and clear labels (English). Use shadcn-ui composed form controls where available; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/personalization/PersonalizationSummary.tsx",
+          "operation": "create",
+          "description": "Create a compact summary panel/chip showing current body type and skin tone, used in Recommendations and Virtual Try-On screens. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wrap the routed app with PersonalizationProvider and ensure Recommendations and Virtual Try-On routes render the contextual PersonalizationSummary and provide a way to open/edit the PersonalizationForm. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/RecommendationsPage.tsx",
+          "operation": "modify",
+          "description": "Display current body type and skin tone contextually (summary panel) and ensure updates immediately refresh recommendation rendering. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/VirtualTryOnPage.tsx",
+          "operation": "modify",
+          "description": "Display current body type and skin tone contextually (summary panel) and ensure updates affect mannequin selection defaults/labels. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Implement an explainable recommendations UI that uses personalization inputs and shows per-item explanations, updating when inputs change.",
+      "acceptanceCriteria": [
+        "Backend exposes a method that accepts body type and skin tone and returns an ordered list of recommended products.",
+        "Frontend shows recommended products with a short explanation per item (e.g., “Suggested for pear shape” / “Works with warm skin tone”) in English.",
+        "Changing body type or skin tone updates the recommendations shown."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/services/backendClient.ts",
+          "operation": "create",
+          "description": "Create a thin frontend client wrapper around the existing backend interface types to call product listing/details/recommendations functions, returning typed results for pages to consume (no auth required for reading)."
+        },
+        {
+          "path": "frontend/src/recommendations/explanations.ts",
+          "operation": "create",
+          "description": "Implement simple, readable frontend explanation rules that generate short English reasons per recommended product based on the selected body type and skin tone (include brief inline comments for non-obvious scoring/reason selection)."
+        },
+        {
+          "path": "frontend/src/pages/RecommendationsPage.tsx",
+          "operation": "modify",
+          "description": "Fetch recommendations whenever body type or skin tone changes, render product list using ProductCard, and show a short explanation string per item (English). Include clear loading/empty states. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/products/RecommendedProductRow.tsx",
+          "operation": "create",
+          "description": "Create a small component to render a recommended product with its explanation text (kept minimal), reused by RecommendationsPage. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Build a 2D game-style mannequin virtual try-on with multiple body shapes and deterministic garment switching when selecting an item.",
+      "acceptanceCriteria": [
+        "Virtual Try-On screen provides a body-shape selector that changes the mannequin shape.",
+        "Catalog/try-on item list allows clicking a garment; the mannequin view updates to show that garment (e.g., by swapping textures/meshes or overlay assets).",
+        "The try-on interaction works deterministically: clicking different items reliably changes what is displayed without needing a page refresh."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/tryon/tryOnAssets.ts",
+          "operation": "create",
+          "description": "Centralize the mapping between body-shape selections and mannequin sprite references, and the mapping between products and try-on overlay asset references (using existing product metadata and generated placeholder imagery where needed). Keep mapping simple and centralized."
+        },
+        {
+          "path": "frontend/src/components/tryon/BodyShapeSelector.tsx",
+          "operation": "create",
+          "description": "Create a body-shape selector UI (pear/rectangle/hourglass/inverted triangle) that updates selected shape state. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/tryon/TryOnStage.tsx",
+          "operation": "create",
+          "description": "Create the mannequin stage renderer for a 2D game-style try-on: show backdrop + mannequin sprite for selected body shape and overlay the selected garment/try-on asset. Keep switching logic centralized and deterministic (single state: selectedBodyShape + selectedProductId) and add brief inline comments where helpful."
+        },
+        {
+          "path": "frontend/src/components/tryon/TryOnItemPicker.tsx",
+          "operation": "create",
+          "description": "Create a clickable list/grid of try-on items sourced from product data (thumbnail + name). Clicking sets the selected product and updates TryOnStage without refresh. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/VirtualTryOnPage.tsx",
+          "operation": "modify",
+          "description": "Wire up the Virtual Try-On page to load products, allow selecting a garment, select body shape (defaulting to personalization body type where applicable), and render TryOnStage. Include loading/empty states. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/CatalogPage.tsx",
+          "operation": "modify",
+          "description": "Add an affordance from catalog cards to open Virtual Try-On with a preselected product (e.g., via navigation state or query param), ensuring deterministic selection on arrival. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Keep the frontend implementation concise, modular, and human-readable with minimal, clarifying comments for recommendation and try-on logic.",
+      "acceptanceCriteria": [
+        "Recommendation logic is implemented in a straightforward, easily-audited way (e.g., simple scoring rules) and is commented briefly.",
+        "Try-on switching logic is simple and centralized (e.g., single state source of selected product + selected body shape).",
+        "No unnecessary abstraction layers are introduced (e.g., excessive factories, deeply nested indirection)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/recommendations/explanations.ts",
+          "operation": "modify",
+          "description": "Ensure recommendation explanation logic remains straightforward (small set of rules) and includes only brief comments for the non-obvious parts; avoid over-engineering."
+        },
+        {
+          "path": "frontend/src/components/tryon/TryOnStage.tsx",
+          "operation": "modify",
+          "description": "Ensure try-on switching logic is centralized and minimal (single state source for selected product + body shape) with brief comments only where it clarifies asset switching."
+        },
+        {
+          "path": "frontend/src/pages/RecommendationsPage.tsx",
+          "operation": "modify",
+          "description": "Keep the Recommendations UI and data flow simple (single fetch keyed by personalization inputs), with concise component composition using shadcn-ui; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Apply a coherent LUMINERA visual theme (neutral + warm accents) consistently across screens, avoiding a blue/purple primary palette.",
+      "acceptanceCriteria": [
+        "App has a consistent theme (e.g., neutral + warm accent) applied to header, buttons, cards, and forms.",
+        "Theme is consistent across Catalog, Product detail, Recommendations, and Virtual Try-On screens.",
+        "Primary UI styling does not use a blue/purple primary palette."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Define global theme tokens/CSS variables and base styles (typography, spacing rhythm, background, focus states) with a neutral base and warm accent; explicitly avoid blue/purple primaries."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust Tailwind theme extensions only as needed to support the chosen warm/neutral palette via existing CSS-variable-based color tokens (keep changes minimal and consistent with the template)."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "create",
+          "description": "Create a small layout wrapper that applies consistent page spacing, background treatment, and max-width rules across all screens. Use shadcn-ui composed components if helpful; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Use AppLayout across all routed pages so Catalog, Product Detail, Recommendations, and Virtual Try-On share consistent styling and spacing. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/HeaderNav.tsx",
+          "operation": "modify",
+          "description": "Apply theme-consistent styling to header/nav (warm accent highlights, neutral background, consistent button/link styles) without introducing a blue/purple primary. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Add and reference generated static images from frontend/public/assets/generated in the UI (logo + placeholder imagery).",
+      "acceptanceCriteria": [
+        "Generated images are referenced from frontend/public/assets/generated via static paths.",
+        "Catalog cards and/or header use the generated logo and at least one additional generated visual asset as part of the UI."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/public/assets/generated/luminera-logo.dim_512x256.png",
+          "operation": "create",
+          "description": "Add the generated LUMINERA wordmark logo as a static asset in the specified path for direct frontend use."
+        },
+        {
+          "path": "frontend/public/assets/generated/luminera-backdrop.dim_1920x1080.png",
+          "operation": "create",
+          "description": "Add the generated neutral studio backdrop image as a static asset in the specified path for use in hero/try-on stage backgrounds."
+        },
+        {
+          "path": "frontend/public/assets/generated/mannequin-set.dim_1024x1024.png",
+          "operation": "create",
+          "description": "Add the generated mannequin silhouette sprite set (4 shapes) as a static asset in the specified path for the 2D mannequin try-on stage."
+        },
+        {
+          "path": "frontend/public/assets/generated/clothing-thumbs-set.dim_1024x1024.png",
+          "operation": "create",
+          "description": "Add the generated flat clothing thumbnail tiles set as a static asset in the specified path for catalog/try-on placeholder thumbnails where needed."
+        },
+        {
+          "path": "frontend/src/components/layout/HeaderNav.tsx",
+          "operation": "modify",
+          "description": "Reference and render the static logo at frontend/public/assets/generated/luminera-logo.dim_512x256.png in the header (no backend serving). Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/tryon/TryOnStage.tsx",
+          "operation": "modify",
+          "description": "Reference and use frontend/public/assets/generated/luminera-backdrop.dim_1920x1080.png and frontend/public/assets/generated/mannequin-set.dim_1024x1024.png in the mannequin stage rendering (static frontend assets only). Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/CatalogPage.tsx",
+          "operation": "modify",
+          "description": "Use frontend/public/assets/generated/clothing-thumbs-set.dim_1024x1024.png as a placeholder visual source for catalog thumbnails when product thumbnail paths are missing/unavailable, and ensure at least one additional generated visual is visible in the Catalog UI. Use shadcn-ui composed components; verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}
